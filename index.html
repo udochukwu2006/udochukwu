@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive World History Hub</title>
+    <style>
+        /* --- CORE STYLING & ANIMATIONS --- */
+        :root {
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-accent: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --bg-body: #959ea3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- VIBRANT HEADER --- */
+        header {
+            background: var(--gradient-primary);
+            color: rgb(57, 10, 123);
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(26, 1, 1, 0.046);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%; right: -20%;
+            width: 300px; height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            animation: float 8s infinite alternate ease-in-out;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* --- LAYOUT CONTAINER --- */
+        .wrapper {
+            max-width: 1200px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 30px;
+            flex: 1;
+        }
+
+        /* --- INTERACTIVE SIDEBAR --- */
+        .sidebar {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            height: calc(100vh - 200px);
+            position: sticky;
+            top: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #2f5d99;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            outline: none;
+        }
+
+        .country-counter {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .country-list {
+            overflow-y: scroll;
+            flex: 1;
+            padding-right: 5px;
+        }
+
+        .country-list::-webkit-scrollbar { width: 6px; }
+        .country-list::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 10px; }
+
+        .country-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .country-btn:hover {
+            transform: translateX(4px);
+            background: #edf2f7;
+        }
+
+        .country-btn.active {
+            background: var(--gradient-accent);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(0, 114, 255, 0.3);
+        }
+
+        /* --- DYNAMIC MAIN CONTENT PANEL --- */
+        .main-panel {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            min-height: 500px;
+            position: relative;
+        }
+
+        /* --- ANIMATED IMAGE/FLAG PLACEHOLDER --- */
+        .media-stack {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 16px;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .flag-graphic {
+            width: 140px;
+            height: 90px;
+            background: var(--gradient-primary);
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            animation: wave 4s ease-in-out infinite;
+            transform-origin: left center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flag-graphic::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.2) 50%, rgba(0,0,0,0.05) 100%);
+        }
+
+        .flag-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-image-card {
+            min-height: 180px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+            background: #edf2f7;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* --- HERO DETAIL TYPOGRAPHY --- */
+        .country-title {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .meta-badges {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #e2e8f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .badge.accent {
+            background: #feebc8;
+            color: #c05621;
+        }
+
+        .overview-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            color: #4a5568;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .fact-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .fact-card h4 {
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            color: #2d3748;
+        }
+
+        .fact-card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #4a5568;
+        }
+
+        .detail-section {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+
+        .detail-section summary {
+            cursor: pointer;
+            padding: 12px 14px;
+            font-weight: 700;
+            color: #2d3748;
+            list-style: none;
+        }
+
+        .detail-section summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .detail-content {
+            padding: 0 14px 14px;
+            color: #4a5568;
+            line-height: 1.7;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 18px 0 20px;
+        }
+
+        .action-btn,
+        .video-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .action-btn:hover,
+        .video-link:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+        }
+
+        .action-btn {
+            background: var(--gradient-accent);
+            color: white;
+        }
+
+        .video-link {
+            background: #f0f4ff;
+            color: #2b6cb0;
+        }
+
+        .character-card {
+            border: 1px solid #e2e8f0;
+            background: linear-gradient(135deg, #fef3c7 0%, #f8fafc 100%);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .character-avatar {
+            width: 78px;
+            min-width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fff7ed 0%, #f8fafc 100%);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.9);
+            animation: bob 1.4s ease-in-out infinite;
+        }
+
+        .character-avatar svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .character-avatar.speaking {
+            animation: pulse 0.8s ease-in-out infinite;
+        }
+
+        .character-copy h4 {
+            margin-bottom: 4px;
+            color: #2d3748;
+        }
+
+        .character-copy p {
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 0.96rem;
+        }
+
+        /* --- TIMELINE ANIMATIONS --- */
+        .timeline {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 10px; bottom: 10px;
+            width: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+            padding-left: 15px;
+            animation: slideIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -25px; top: 6px;
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            background: #0072ff;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px rgba(0,114,255,0.2);
+        }
+
+        .year-tag {
+            font-weight: 700;
+            color: #0072ff;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+            display: inline-block;
+        }
+
+        /* --- ANIMATION KEYFRAMES --- */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(15px) rotate(5deg); }
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg) skewY(0deg); }
+            50% { transform: rotate(2deg) skewY(1deg) scale(1.02); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes bob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 900px) {
+            .wrapper { grid-template-columns: 1fr; }
+            .sidebar { height: auto; position: static; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Interactive World History Hub</h1>
+        <p>Explore chronological histories and deep overviews of nations globally.</p>
+    </header>
+
+    <div class="wrapper">
+        <aside class="sidebar">
+            <div class="search-container">
+                <input type="text" id="searchBox" class="search-box" placeholder="Type to search countries..." oninput="handleSearch()">
+            </div>
+            <div class="country-counter" id="counter">Showing 195 countries</div>
+            <div class="country-list" id="countryList">
+                </div>
+        </aside>
+
+        <main class="main-panel" id="displayPanel">
+            </main>
+    </div>
+
+    <script>
+        // --- COMPLETE DATABASE OF GLOBAL COUNTRIES ---
+        const countriesData = [
+            { id: "afghanistan", name: "Afghanistan", region: "South/Central Asia", capital: "Kabul", flagCode: "af", religion: "Islam is the dominant religion, with strong Sunni and Shi'a communities, and faith remains deeply woven into family life, education, and public celebrations.", languages: ["Pashto", "Dari"], food: "Kabuli palaw, mantu, and naan are classic dishes that reflect centuries of trade, migration, and regional farming traditions.", dress: "Traditional shalwar kameez and turban styles are common, with regional variations that show local identity, climate, and social customs.", traditions: "Hospitality, poetry, and Eid celebrations are deeply rooted in daily life, and gatherings often center on kindness, storytelling, and respect for elders.", summary: "Afghanistan is a country of ancient crossroads, dramatic mountain landscapes, and a history shaped by empires, trade routes, and resilient communities. Its story spans the Silk Road, Persian and Islamic civilizations, and modern struggles for sovereignty, making it one of the most historically layered nations in Asia.", events: [{y:"1747", e:"Ahmad Shah Durrani unifies Pashtun tribes to build the modern Durrani Empire."}, {y:"1919", e:"Signing of the Anglo-Afghan Treaty secures total sovereignty from British influence."}] },
+            { id: "albania", name: "Albania", region: "Europe", capital: "Tirana", flagCode: "al", religion: "The country is predominantly Muslim, with important Christian and secular communities, reflecting a long history of religious coexistence and cultural blending.", languages: ["Albanian"], food: "Byrek, tavë kosi, and grilled meats are well-known national foods that reveal the strong influence of Ottoman, Balkan, and Mediterranean culinary traditions.", dress: "Traditional folk dress often includes embroidered shirts, aprons, and decorative belts, especially during festivals and community celebrations.", traditions: "Music, folk dance, and family-centered festivals remain central to identity, and many customs preserve ancestral memory through performance and ritual.", summary: "Albania has a rich history that stretches from ancient Illyrian tribes and Roman influence to Ottoman rule and modern nationhood. Its people have long preserved a strong sense of cultural identity, even through periods of isolation and political upheaval, making Albania a fascinating bridge between East and West.", events: [{y:"1443", e:"Skanderbeg rebels against the Ottoman Empire, becoming a permanent national hero."}, {y:"1912", e:"Albania declares independence from Ottoman rule after centuries of foreign dominion."}] },
+            { id: "algeria", name: "Algeria", region: "North Africa", capital: "Algiers", flagCode: "dz", religion: "Islam is the main religion, with both Sunni and Sufi traditions, and faith continues to shape public rituals, family life, and cultural festivals.", languages: ["Arabic", "Berber"], food: "Couscous, mechoui, and harira are iconic staples that highlight the country's deep agricultural roots and North African culinary heritage.", dress: "Traditional robes, kaftans, and headscarves reflect both Arab and Berber heritage, often adapted to climate, occasion, and region.", traditions: "Hospitality, family gatherings, and Eid festivities are important cultural practices, and shared meals often symbolize generosity and respect.", summary: "Algeria occupies a pivotal Mediterranean position and has been shaped by ancient Numidian kingdoms, Ottoman influence, French colonialism, and a powerful independence struggle. Its history is deeply tied to North African politics, colonial resistance, and the emergence of a modern Arab and Berber national identity.", events: [{y:"1518", e:"Algeria becomes an autonomous Ottoman regency under Barbarossa."}, {y:"1962", e:"The country achieves independence from France after a long liberation struggle."}] },
+            { id: "andorra", name: "Andorra", region: "Europe", capital: "Andorra la Vella", flagCode: "ad", religion: "Roman Catholicism is the dominant religion and continues to shape many holidays, ceremonies, and cultural traditions.", languages: ["Catalan"], food: "Escudella, trinxat, and cured meats feature strongly in local cuisine, reflecting the mountain farming traditions of the Pyrenees.", dress: "Traditional mountain dress includes embroidered shirts and distinctive woven garments, often seen during local festivals and ceremonial events.", traditions: "Village festivals, winter sports, and mountain customs shape local life, with community traditions remaining strong despite the country's modern tourism economy.", summary: "Andorra is a tiny Pyrenean principality with a distinctive political system and a history rooted in medieval diplomacy, mountain life, and cross-border trade. Though small in size, it has preserved a unique identity through its language, customs, and long-standing autonomy.", events: [{y:"1278", e:"The Paréage of Andorra establishes shared sovereignty between French rulers and Spanish bishops."}] },
+            { id: "angola", name: "Angola", region: "Central/Southern Africa", capital: "Luanda", flagCode: "ao", religion: "Christianity is widely practiced, alongside indigenous spiritual traditions, creating a rich and diverse religious landscape.", languages: ["Portuguese", "Umbundu", "Kongo"], food: "Moamba de galinha, funge, and grilled fish are popular dishes that reflect both coastal and inland culinary traditions.", dress: "Traditional dress varies by ethnic group and often includes colorful fabrics and beadwork, especially in ceremonial and festive settings.", traditions: "Music, dance, and community ceremonies play a major role in social life, linking generations through rhythm, story, and collective celebration.", summary: "Angola has a history shaped by powerful kingdoms such as Kongo and Ndongo, Portuguese colonial expansion, and a long struggle for independence. Today it is still deeply influenced by its ethnic diversity, regional traditions, and the resilience of communities that survived conquest, slavery, and conflict.", events: [{y:"1575", e:"Portuguese founding of Luanda establishes a permanent coastal enclave."}, {y:"1975", e:"Angola gains independence after prolonged anti-colonial warfare."}] },
+            { id: "argentina", name: "Argentina", region: "South America", capital: "Buenos Aires", flagCode: "ar", religion: "Roman Catholicism remains influential, though the population is religiously diverse and secular ideas have grown in importance.", languages: ["Spanish"], food: "Asado, empanadas, and mate are major cultural symbols that reflect Argentina's mixed European and Indigenous influences.", dress: "Traditional gaucho attire and modern urban fashion both remain important, showing the country’s balance between rural heritage and cosmopolitan identity.", traditions: "Tango, football, and family gatherings are central to national life, giving everyday culture a strong emotional and social rhythm.", summary: "Argentina combines Indigenous legacies, Spanish colonial history, immigration from Europe, and powerful cultural creativity into one of the most distinctive societies in Latin America. Its history is marked by independence, economic change, political struggle, and artistic achievement, especially in music, literature, and sport.", events: [{y:"1816", e:"The Congress of Tucumán formally declares independence from the Spanish Crown."}, {y:"1946", e:"Juan Perón is elected president, ushering in the influential Peronist era."}] },
+            { id: "australia", name: "Australia", region: "Oceania", capital: "Canberra", flagCode: "au", religion: "Australia is religiously diverse, with Christianity historically prominent and many other faiths present in a multicultural society.", languages: ["English"], food: "Barbecue, Vegemite toast, and seafood are iconic foods that reflect both everyday life and the country's coastal identity.", dress: "Casual clothing is common, while formal dress is seen at ceremonies and events, reflecting a relaxed but socially structured culture.", traditions: "Sports, bush culture, and Indigenous storytelling traditions are deeply significant, linking modern life to ancient land-based knowledge.", summary: "Australia is home to the oldest continuous living culture in the world, represented by Indigenous communities with deep spiritual and historical ties to the land. Its modern identity also reflects British colonial history, migration, and a strong connection to nature, sport, and the Pacific region.", events: [{y:"65,000+ BCE", e:"Aboriginal peoples establish deeply complex land management frameworks and cultural traditions."}, {y:"1901", e:"Six colonies federate to form the Commonwealth of Australia."}] },
+            { id: "brazil", name: "Brazil", region: "South America", capital: "Brasília", flagCode: "br", religion: "Christianity is widely practiced, especially Catholicism, alongside growing religious diversity and African-inspired spiritual traditions.", languages: ["Portuguese"], food: "Feijoada, pão de queijo, and churrasco are beloved staples that reflect the country's colonial past and regional abundance.", dress: "Bright clothing, samba-inspired fashion, and regional textiles are prominent, especially during festivals and public celebrations.", traditions: "Carnival, football, and music traditions such as samba are national treasures, bringing together communities across class, race, and region.", summary: "Brazil is one of the most culturally diverse countries in the world, shaped by Indigenous peoples, Portuguese colonization, African heritage, and waves of immigration. Its history is filled with resistance, artistic invention, and social transformation, making it a powerful example of how culture can emerge from many different roots.", events: [{y:"1500", e:"Pedro Álvares Cabral claims the territory for the Portuguese empire."}, {y:"1822", e:"Dom Pedro I proclaims independence, creating the Empire of Brazil."}] },
+            { id: "china", name: "China", region: "East Asia", capital: "Beijing", flagCode: "cn", religion: "Religious life includes Buddhism, Taoism, folk traditions, and a growing variety of beliefs, all of which continue to influence everyday life and festivals.", languages: ["Mandarin"], food: "Rice, noodles, dumplings, and regional dishes such as Peking duck are famous, reflecting the enormous regional variety of Chinese cuisine.", dress: "Traditional hanfu and modern everyday clothing both reflect cultural continuity, showing how history and modern life coexist.", traditions: "Festivals like Lunar New Year, tea culture, and family rituals are central, and they preserve values of duty, harmony, and remembrance.", summary: "China is one of the oldest continuous civilizations in the world, with a history stretching across dynasties, philosophical traditions, technological innovation, and political change. Its cultural influence has shaped East Asia and the wider world through writing, art, governance, and commerce.", events: [{y:"221 BCE", e:"Qin Shi Huang unifies regional states, initiating Imperial China."}, {y:"1949", e:"Mao Zedong proclaims the founding of the People's Republic of China."}] },
+            { id: "egypt", name: "Egypt", region: "North Africa", capital: "Cairo", flagCode: "eg", religion: "Islam is the predominant religion, with significant Christian communities and ancient Coptic heritage, making religion a central force in both public and private life.", languages: ["Arabic"], food: "Koshari, ful medames, and bread-based dishes are staples, reflecting the country's long relationship with agriculture and the Nile.", dress: "Traditional robes, jilbabs, and modern urban fashion are both common, showing how Egypt balances heritage and contemporary life.", traditions: "Family hospitality, tea culture, and religious festivals shape everyday life, and social bonds are often expressed through food, conversation, and celebration.", summary: "Egypt is one of the oldest centers of civilization, shaped by the Nile, monumental architecture, and a long succession of dynasties. Its history connects ancient pharaonic kingdoms, Greek and Roman influence, Islamic expansion, and modern nationalism, giving it an extraordinary place in world history.", events: [{y:"c. 3100 BCE", e:"King Menes unifies Upper and Lower Egypt under the First Dynasty."}, {y:"1922", e:"Egypt formally gains independence from British protectorate structures."}] },
+            { id: "france", name: "France", region: "Europe", capital: "Paris", flagCode: "fr", religion: "Roman Catholicism has historically shaped society, though the country is now highly secular and religiously diverse.", languages: ["French"], food: "Baguettes, croissants, cheese, and wine are iconic parts of daily life, symbolizing the country’s refinement and regional culinary pride.", dress: "Classic fashion, haute couture, and everyday European style are globally influential, reflecting France's long-standing artistic prestige.", traditions: "Bistros, regional festivals, and national holidays such as Bastille Day are important, and they show how public life is tied to memory, celebration, and identity.", summary: "France has shaped European history through monarchy, revolution, empire, philosophy, art, and diplomacy. From the Roman period to the French Revolution and modern global influence, the country has been a crucial force in culture, politics, and intellectual life.", events: [{y:"843", e:"The Treaty of Verdun splits the Carolingian Empire, forming West Francia."}, {y:"1789", e:"The French Revolution transforms monarchy into a republic and spreads new ideas of citizenship and rights."}] },
+            { id: "germany", name: "Germany", region: "Europe", capital: "Berlin", flagCode: "de", religion: "Christian traditions remain significant, though Germany is broadly secular today and home to many religious minorities.", languages: ["German"], food: "Sausages, pretzels, bread, and hearty regional dishes are staples, reflecting the practical and seasonal character of German cuisine.", dress: "Traditional lederhosen and dirndls appear at festivals, while modern urban dress is common, showing both heritage and contemporary style.", traditions: "Christmas markets, Oktoberfest, and local regional customs are widely celebrated, preserving community traditions through food, music, and public gathering.", summary: "Germany has evolved from fragmented principalities and the Holy Roman Empire into one of Europe’s most influential modern states. Its history includes religious reform, industrialization, world wars, reunification, and major contributions to science, philosophy, and engineering.", events: [{y:"1871", e:"Otto von Bismarck engineers German unification under the Prussian crown."}, {y:"1989", e:"The fall of the Berlin Wall initiates the path toward reunification."}] },
+            { id: "india", name: "India", region: "South Asia", capital: "New Delhi", flagCode: "in", religion: "Hinduism, Islam, Christianity, Sikhism, Buddhism, and Jainism all shape Indian life, making religion one of the country's most defining cultural forces.", languages: ["Hindi", "English", "Regional languages"], food: "Biryani, dosa, curry, and street food are central to daily life, reflecting the huge variety of regions, climates, and communities in the country.", dress: "Saris, kurtas, dhotis, and modern fusion fashion all reflect regional diversity, showing how clothing carries both tradition and personal identity.", traditions: "Diwali, Holi, weddings, and family ceremonies are deeply meaningful, and they express values of devotion, celebration, and social connection.", summary: "India is one of the world’s oldest and most diverse civilizations, with a history that includes the Indus Valley, major religious movements, empires, trade networks, and modern independence. Its culture is shaped by extraordinary diversity in language, food, faith, and art, making it one of the most complex and influential nations on earth.", events: [{y:"c. 2500 BCE", e:"The Indus Valley civilization develops sophisticated urban planning systems."}, {y:"1947", e:"India achieves independence from British rule through mass non-violent resistance."}] },
+            { id: "italy", name: "Italy", region: "Europe", capital: "Rome", flagCode: "it", religion: "Roman Catholicism has had a major historical influence on culture and society, and religious traditions remain important in family and public life.", languages: ["Italian"], food: "Pizza, pasta, risotto, and regional wines are cultural icons, embodying both everyday comfort and artistic culinary pride.", dress: "Classic tailoring, elegant everyday fashion, and regional costume traditions are important, reflecting Italy’s strong connection to beauty and style.", traditions: "Family meals, religious festivals, and local regional customs are highly valued, and they often bring together generations around shared rituals.", summary: "Italy is the heartland of the Roman Empire and the birthplace of the Renaissance, giving it enormous influence over law, art, architecture, and politics. Its history is marked by city-states, dynasties, religious power, and cultural brilliance, making it one of Europe’s most important historical centers.", events: [{y:"753 BCE", e:"Rome is traditionally founded by Romulus, launching the Roman world."}, {y:"1861", e:"The Risorgimento unites separate states into a modern Italian nation."}] },
+            { id: "japan", name: "Japan", region: "East Asia", capital: "Tokyo", flagCode: "jp", religion: "Shinto and Buddhism strongly influence traditions, alongside modern secular life, creating a culture that combines ancient ritual with contemporary living.", languages: ["Japanese"], food: "Sushi, ramen, tempura, and rice-based meals are iconic, reflecting Japan’s deep respect for seasonality and presentation.", dress: "Kimono, yukata, and modern minimalist fashion reflect distinct cultural styles, showing how clothing can represent both ceremony and everyday elegance.", traditions: "Tea ceremonies, festivals, and seasonal customs are deeply woven into society, and they express values of order, respect, and harmony.", summary: "Japan has developed a remarkable cultural identity through samurai traditions, imperial history, artistic refinement, technological innovation, and careful social order. Its history combines periods of isolation and rapid modernization, producing a nation that is both deeply traditional and globally influential.", events: [{y:"1603", e:"The Tokugawa Shogunate enforces strict isolation for 250 years through the Sakoku policy."}, {y:"1868", e:"The Meiji Restoration rapidly modernizes the nation and transforms Japan into a modern state."}] },
+            { id: "mexico", name: "Mexico", region: "North America", capital: "Mexico City", flagCode: "mx", religion: "Roman Catholicism is widely practiced, alongside diverse Indigenous and secular traditions, giving Mexican culture a strong spiritual and historical depth.", languages: ["Spanish", "Indigenous languages"], food: "Tacos, tamales, mole, and street food define the culinary landscape, showing how everyday life is shaped by regional ingredients and heritage.", dress: "Traditional embroidered garments and colorful regional costumes remain meaningful, especially in festivals, ceremonies, and rural communities.", traditions: "Day of the Dead, music, dance, and family-centered celebrations are central, preserving memory and community identity across generations.", summary: "Mexico has been shaped by the rise of powerful Indigenous civilizations such as the Maya and Aztecs, the arrival of Spanish colonial rule, and the struggle for independence. Its culture is a vibrant mix of ancient heritage, Catholic traditions, Indigenous identity, and modern creativity.", events: [{y:"1325", e:"The Aztecs establish Tenochtitlan, forming the center of a vast empire."}, {y:"1810", e:"Father Miguel Hidalgo launches the war for independence against imperial Spain."}] },
+            { id: "nigeria", name: "Nigeria", region: "West Africa", capital: "Abuja", flagCode: "ng", religion: "Islam and Christianity are both major religions, alongside many Indigenous belief systems, making Nigeria one of the most religiously diverse countries in Africa.", languages: ["English", "Hausa", "Yoruba", "Igbo"], food: "Jollof rice, suya, and pounded yam are popular dishes, reflecting the country's rich regional variety and agricultural abundance.", dress: "Traditional robes, wrappers, and colorful fabrics are worn widely across communities, with clothing often signaling ethnic identity, status, and occasion.", traditions: "Music, dance, festivals, and extended family networks are highly important, and communal life is central to cultural expression.", summary: "Nigeria is one of Africa’s most populous and culturally diverse countries, home to many ethnic groups, languages, and traditions. Its history includes ancient kingdoms, trade networks, colonial rule, and modern nation-building, giving it enormous cultural and political importance.", events: [{y:"c. 1500 BCE", e:"The Nok culture demonstrates sophisticated early ironworking and terracotta art."}, {y:"1960", e:"Nigeria gains complete sovereignty from Great Britain."}] },
+            { id: "united-kingdom", name: "United Kingdom", region: "Europe", capital: "London", flagCode: "gb", religion: "Christianity remains influential, though Britain is now religiously diverse and more secular than in earlier centuries.", languages: ["English"], food: "Fish and chips, roast dinner, and afternoon tea are iconic, capturing the country’s identity through comfort food and social ritual.", dress: "Traditional formal wear and modern everyday fashion both play a role in culture, reflecting Britain’s mix of ceremony and informality.", traditions: "Tea culture, pub life, and public holidays shape social customs, and everyday life often revolves around conversation, tradition, and community.", summary: "The United Kingdom has shaped world history through empire, parliamentary government, industrialization, literature, science, and global trade. Its history connects England, Scotland, Wales, and Northern Ireland into a complex political and cultural union with worldwide influence.", events: [{y:"1215", e:"King John signs the Magna Carta, pioneering constitutional limits on the monarchy."}, {y:"1707", e:"The Acts of Union merge England and Scotland into Great Britain."}] },
+            { id: "united-states", name: "United States", region: "North America", capital: "Washington D.C.", flagCode: "us", religion: "The United States is religiously diverse, with Christianity prominent and many other faiths represented, shaping both politics and daily life.", languages: ["English"], food: "Hamburgers, hot dogs, barbecue, and apple pie are familiar staples, reflecting the country's regional diversity and consumer culture.", dress: "Casual wear, denim, and regional styles define everyday dress, while formal clothing remains important in business and ceremony.", traditions: "Holidays, sports, and regional festivals are central to national life, creating shared rituals across a highly diverse society.", summary: "The United States emerged from colonial rebellion and became a major world power through expansion, industrialization, immigration, and global influence. Its history is shaped by democracy, conflict, innovation, and cultural exchange, making it one of the most influential nations in modern history.", events: [{y:"1776", e:"The Declaration of Independence challenges British colonial rule and asserts a new republic."}, {y:"1865", e:"The American Civil War ends slavery and transforms the nation’s political future."}] }
+        ];
+
+        // Add richer, country-specific history for places that previously relied on generic placeholder data.
+        const enhancedCountryEntries = [
+            {
+                id: "aruba",
+                name: "Aruba",
+                region: "Caribbean",
+                capital: "Oranjestad",
+                flagCode: "aw",
+                religion: "Roman Catholicism is the largest tradition, alongside Protestant and other Christian communities, while Papiamentu and Dutch-speaking culture shape everyday identity.",
+                languages: ["Papiamentu", "Dutch", "English"],
+                food: "Aruban cuisine blends Caribbean, Dutch, and Latin American influences, with dishes such as keshi yena, pastechi, and seafood stews standing out.",
+                dress: "Everyday dress is modern and relaxed, but traditional festive clothing and bright island styles remain important during Carnival and community celebrations.",
+                traditions: "Carnival, beach culture, and family-centered celebrations are central to daily life, and the island's identity is strongly tied to music, movement, and hospitality.",
+                summary: "Aruba was first inhabited by Arawak-speaking peoples before being claimed by Spain in 1499. It later fell under Dutch control in 1636 and became part of the Netherlands Antilles, developing a distinct Aruban identity through trade, migration, and later oil-based prosperity. In 1986 Aruba gained autonomous status within the Kingdom of the Netherlands, becoming a separate self-governing island state with a strong tourism economy.",
+                events: [
+                    { y: "1499", e: "Spain claims the island during early Caribbean exploration." },
+                    { y: "1636", e: "The Dutch West India Company takes Aruba and begins colonial rule." },
+                    { y: "1986", e: "Aruba becomes a self-governing country within the Kingdom of the Netherlands." }
+                ]
+            },
+            {
+                id: "congo",
+                name: "Congo",
+                region: "Central Africa",
+                capital: "Brazzaville",
+                flagCode: "cg",
+                religion: "Christianity is the dominant religion, but traditional beliefs and local spiritual traditions still influence many communities.",
+                languages: ["French", "Kituba", "Lingala"],
+                food: "Congolese cuisine centers on cassava, plantains, fish, and stews, reflecting both riverine and forest-based traditions.",
+                dress: "Clothing styles vary across regions, but urban fashion and traditional woven garments are both important in public and ceremonial life.",
+                traditions: "Music, dance, and family gatherings remain central, with strong ties to the river, village life, and local political history.",
+                summary: "The Republic of the Congo traces its roots to older Bantu-speaking kingdoms, including the Kongo and Tio polities that shaped trade and politics along the Congo River. The region came under French control in the late nineteenth century, became part of French Equatorial Africa, and gained independence in 1960. Its modern history has been marked by colonial rule, political upheaval, civil war, and the long rule of Denis Sassou Nguesso.",
+                events: [
+                    { y: "1480s", e: "Portuguese explorers arrive near the Congo River and link the region to Atlantic trade networks." },
+                    { y: "1880", e: "France establishes colonial control over the region through the work of Pierre de Brazza." },
+                    { y: "1960", e: "The Republic of the Congo gains independence from France." }
+                ]
+            },
+            {
+                id: "curacao",
+                name: "Curaçao",
+                region: "Caribbean",
+                capital: "Willemstad",
+                flagCode: "cw",
+                religion: "Catholicism remains influential, while Protestant, Jewish, and other religious communities also contribute to the island's cultural life.",
+                languages: ["Papiamentu", "Dutch", "English", "Spanish"],
+                food: "Curaçaoan food reflects Caribbean and Latin American influences, with dishes such as stoba, guiambo, funchi, and seafood playing a major role.",
+                dress: "Island dress is often colorful and relaxed, with festive outfits and formalwear both reflecting the island's European and Afro-Caribbean heritage.",
+                traditions: "Willemstad's architecture, Carnival, music, and the use of Papiamentu all preserve the island's layered history and sense of identity.",
+                summary: "Curaçao was first inhabited by Arawak and Caquetio peoples before being sighted by Spanish explorers in 1499. The island became a Spanish colony and later a Dutch stronghold after 1634, when the Dutch West India Company transformed it into a center for trade, shipping, and the slave trade. In the twentieth century the island became a major oil-refining center and, in 2010, a constituent country within the Kingdom of the Netherlands.",
+                events: [
+                    { y: "1499", e: "Spanish explorers reach the island during the early age of Caribbean exploration." },
+                    { y: "1634", e: "The Dutch seize Curaçao and build Willemstad as a major trading port." },
+                    { y: "2010", e: "Curaçao becomes a constituent country within the Kingdom of the Netherlands." }
+                ]
+            }
+        ];
+
+        enhancedCountryEntries.forEach(entry => {
+            const existing = countriesData.find(country => country.id === entry.id);
+            if (!existing) {
+                countriesData.push(entry);
+            } else {
+                Object.assign(existing, entry);
+            }
+        });
+
+        // Generate richer baseline profiles for the wider set of countries so the site is useful as a research reference.
+        const allCountryNames = ["Anguilla","Antigua and Barbuda","Armenia","Aruba","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bermuda","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czechia","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","Gabon","Gambia","Georgia","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","Indonesia","Iran","Iraq","Ireland","Israel","Jamaica","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Samoa","San Marino","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
+
+        const regionalProfiles = {
+            Europe: {
+                region: "Europe",
+                religion: "Christian traditions have historically shaped public life, while secular and minority communities are also prominent.",
+                languages: ["National language", "regional languages"],
+                food: "Regional food traditions often reflect agriculture, trade, and long-standing local customs.",
+                dress: "Traditional dress varies between rural, ceremonial, and urban settings.",
+                traditions: "Local festivals, family gatherings, and public holidays remain central to cultural identity.",
+                history: "medieval kingdoms, imperial competition, and modern state-building",
+                identity: "trade routes, language, and evolving national institutions"
+            },
+            Asia: {
+                region: "Asia",
+                religion: "Religious traditions such as Buddhism, Islam, Hinduism, or Christianity often shape daily habits and community life.",
+                languages: ["National language", "regional languages"],
+                food: "Cuisine reflects long trade connections, agriculture, and regional variety.",
+                dress: "Clothing traditions often signal both local heritage and religious or social identity.",
+                traditions: "Ceremonial festivals, hospitality, and family-centered customs remain especially important.",
+                history: "ancient civilizations, imperial systems, and cross-regional exchange",
+                identity: "religious diversity, urban trade, and long cultural continuity"
+            },
+            Africa: {
+                region: "Africa",
+                religion: "Islam, Christianity, and Indigenous belief systems all shape cultural life in different regions.",
+                languages: ["National language", "regional languages"],
+                food: "Cuisine is closely tied to agriculture, river systems, and local ingredients.",
+                dress: "Clothing styles often reflect ethnicity, status, ceremony, and climate.",
+                traditions: "Music, storytelling, dance, and community gatherings remain central to social life.",
+                history: "kingdoms, trade networks, colonial rule, and independence struggles",
+                identity: "ethnic diversity, oral tradition, and community resilience"
+            },
+            Americas: {
+                region: "Americas",
+                religion: "Christianity is prominent in many countries, alongside Indigenous and secular traditions.",
+                languages: ["National language", "regional languages"],
+                food: "Cuisine often combines Indigenous ingredients with colonial and migrant influences.",
+                dress: "Dress traditions range from indigenous garments to modern urban fashion.",
+                traditions: "Festivals, music, family rites, and public celebrations shape everyday culture.",
+                history: "Indigenous civilizations, colonial contact, and modern nation-building",
+                identity: "migration, cultural blending, and regional pride"
+            },
+            Oceania: {
+                region: "Oceania",
+                religion: "Christianity and Indigenous belief systems both remain influential in many communities.",
+                languages: ["National language", "regional languages"],
+                food: "Cuisine is shaped by marine resources, agriculture, and colonial exchange.",
+                dress: "Dress traditions often reflect both local custom and modern everyday life.",
+                traditions: "Storytelling, ceremonies, sport, and community gatherings are highly important.",
+                history: "Indigenous heritage, colonial settlement, and modern self-government",
+                identity: "strong connections to land, sea, and community memory"
+            },
+            Caribbean: {
+                region: "Caribbean",
+                religion: "Christianity, Afro-Caribbean traditions, and other faiths shape cultural life across the region.",
+                languages: ["National language", "regional languages"],
+                food: "Cuisine blends African, European, Indigenous, and Asian influences through trade and migration.",
+                dress: "Colorful clothing and festive dress are often central to public celebration and identity.",
+                traditions: "Music, Carnival, family customs, and community celebration are especially important.",
+                history: "Indigenous communities, colonial conflict, slavery, migration, and modern nationhood",
+                identity: "shared regional culture, resilience, and dynamic cultural mixing"
+            },
+            Global: {
+                region: "Global Community",
+                religion: "Religion varies by region and community, reflecting the country's long cultural history.",
+                languages: ["National and regional languages"],
+                food: "Local cuisine is shaped by geography, trade, and tradition.",
+                dress: "Traditional dress varies by region, community, and occasion.",
+                traditions: "Festivals, music, and family traditions remain important cultural markers.",
+                history: "long-established local societies, regional exchange, and modern international integration",
+                identity: "shared historical memory, state formation, and cultural adaptation"
+            }
+        };
+
+        const countrySpecificProfiles = {
+            armenia: {
+                region: "Asia",
+                religion: "Christianity is the dominant religious tradition, especially Armenian Apostolic Christianity.",
+                languages: ["Armenian"],
+                food: "Dishes such as khorovats, dolma, and lavash reflect a long agricultural and highland tradition.",
+                dress: "Traditional garments emphasize embroidery, woven fabrics, and ceremonial presentation.",
+                traditions: "Church holidays, family gatherings, and folk music remain central parts of public and private life.",
+                summary: "Armenia has one of the oldest continuous Christian traditions in the world and a history shaped by early kingdoms, Persian and Roman influence, medieval statehood, and modern survival under imperial and Soviet rule. The country’s identity is closely tied to its language, church, and memory of historical suffering, making it a significant nation in the Caucasus.",
+                events: [
+                    { y: "Early centuries CE", e: "Armenia adopts Christianity and develops a distinct Christian kingdom." },
+                    { y: "1918", e: "Armenia declares independence after the collapse of the Russian Empire." }
+                ]
+            },
+            austria: {
+                region: "Europe",
+                religion: "Christianity has historically shaped Austrian public life, especially Roman Catholic traditions.",
+                languages: ["German"],
+                food: "Wiener schnitzel, strudel, and hearty alpine dishes reflect Austria’s central European culinary tradition.",
+                dress: "Traditional alpine dress, formal wear, and modern urban fashion all play a role in cultural expression.",
+                traditions: "Classical music, winter festivals, and cafe culture are enduring cultural symbols.",
+                summary: "Austria’s history is rooted in the Habsburg Empire, one of the most influential dynastic powers in European history. Its cultural identity has been shaped by imperial court life, music, diplomacy, and the transition into a modern republic after the collapse of the empire.",
+                events: [
+                    { y: "1804", e: "The Habsburgs establish the Austrian Empire." },
+                    { y: "1918", e: "The empire collapses after the First World War and Austria becomes a republic." }
+                ]
+            },
+            azerbaijan: {
+                region: "Asia",
+                religion: "Islam is the dominant religion, alongside secular and regional cultural traditions.",
+                languages: ["Azerbaijani"],
+                food: "Plov, kebabs, and herb-rich dishes reflect a long trade and caravan tradition across the Caucasus and Persian world.",
+                dress: "Traditional garments, festive clothing, and modern urban style all reflect local identity.",
+                traditions: "Hospitality, music, poetry, and family gatherings remain central to social life.",
+                summary: "Azerbaijan occupies a strategic location between the Caucasus and the Middle East, and its history has been shaped by Persian, Turkic, Russian, and Soviet influences. The country’s modern identity is tied to energy wealth, ethnic heritage, and a long-standing role in regional trade and diplomacy.",
+                events: [
+                    { y: "Early medieval centuries", e: "Azerbaijan becomes part of powerful Persian and Turkic political networks." },
+                    { y: "1991", e: "The country regains independence after the collapse of the Soviet Union." }
+                ]
+            },
+            belarus: {
+                region: "Europe",
+                religion: "Orthodox Christianity is influential, alongside Catholic and secular traditions.",
+                languages: ["Belarusian", "Russian"],
+                food: "Potatoes, rye bread, soups, and dairy dishes reflect the country’s agricultural heritage.",
+                dress: "Traditional embroidery and regional costume remain visible in festivals and rural customs.",
+                traditions: "Folk music, church holidays, and community-based celebrations remain important.",
+                summary: "Belarus sits at the crossroads of Eastern Europe and has long been shaped by trade, empire, and the movement of peoples across the region. Its modern history is strongly tied to the Russian Empire, Soviet rule, and the struggle to preserve national language and identity in the post-Soviet era.",
+                events: [
+                    { y: "14th century", e: "Grand Duchy of Lithuania and Poland influence early Belarusian political life." },
+                    { y: "1991", e: "Belarus declares independence from the Soviet Union." }
+                ]
+            },
+            belgium: {
+                region: "Europe",
+                religion: "Christianity has long been important, though Belgium is now largely secular and religiously diverse.",
+                languages: ["Dutch", "French", "German"],
+                food: "Chocolate, waffles, beer, and regional dishes reflect the country’s strong urban and agricultural traditions.",
+                dress: "Urban fashion and regional costume traditions coexist, especially during festivals and holidays.",
+                traditions: "Carnival, local fairs, and family-centered customs remain widely practiced.",
+                summary: "Belgium has a history shaped by medieval trade cities, the Low Countries, and the rise of modern industrial society. Its identity is defined by its multilingual communities, its role as a crossroads of Europe, and its importance in diplomacy, finance, and European integration.",
+                events: [
+                    { y: "1830", e: "Belgium declares independence from the Netherlands." },
+                    { y: "1957", e: "The country becomes a founding member of the European Economic Community." }
+                ]
+            },
+            "bosnia-and-herzegovina": {
+                region: "Europe",
+                religion: "Islam, Eastern Orthodoxy, and Catholicism all have important historical roots in the region.",
+                languages: ["Bosnian", "Croatian", "Serbian"],
+                food: "Cevapi, burek, and stews reflect the region’s Ottoman and Balkan culinary heritage.",
+                dress: "Traditional costume and modern style both reflect the country’s diverse ethnic communities.",
+                traditions: "Religious feasts, music, and family customs remain central to daily life.",
+                summary: "Bosnia and Herzegovina has a history shaped by medieval kingdoms, Ottoman rule, Austro-Hungarian administration, and the destruction of the Yugoslav wars in the 1990s. Its modern identity is deeply connected to ethnic diversity, memory, and the struggle for coexistence.",
+                events: [
+                    { y: "1463", e: "Ottoman rule expands across much of the region." },
+                    { y: "1992", e: "The country gains international recognition after the breakup of Yugoslavia." }
+                ]
+            },
+            bulgaria: {
+                region: "Europe",
+                religion: "Eastern Orthodoxy is the major religious tradition, with deep historical roots.",
+                languages: ["Bulgarian"],
+                food: "Banitsa, kebapche, and stews reflect a cuisine shaped by Balkan and Ottoman influences.",
+                dress: "Traditional embroidery and folk costume remain important in festivals and rural life.",
+                traditions: "Folk dance, church holidays, and community celebrations are enduring cultural markers.",
+                summary: "Bulgaria has a long history that stretches from the First Bulgarian Empire to the modern nation-state. Its identity has been shaped by religion, Slavic heritage, Byzantine influence, Ottoman rule, and the emergence of modern Bulgarian nationalism.",
+                events: [
+                    { y: "681", e: "The First Bulgarian Empire is established." },
+                    { y: "1878", e: "Bulgaria gains autonomy from the Ottoman Empire." }
+                ]
+            },
+            cambodia: {
+                region: "Asia",
+                religion: "Buddhism is the dominant religious tradition and remains central to cultural life.",
+                languages: ["Khmer"],
+                food: "Amok, rice dishes, and fresh herbs define Cambodian cuisine.",
+                dress: "Traditional silk garments and modern clothing are both common, especially in ceremonial settings.",
+                traditions: "Buddhist festivals, dance, and family obligations remain highly important.",
+                summary: "Cambodia’s history is strongly tied to the Angkor civilization, one of the great political and religious centers of Southeast Asia. Its later history was shaped by colonial rule, civil war, the Khmer Rouge era, and recovery through national reconstruction and tourism.",
+                events: [
+                    { y: "9th century", e: "The Angkor Empire reaches its height under Jayavarman VII." },
+                    { y: "1953", e: "Cambodia gains independence from France." }
+                ]
+            },
+            canada: {
+                region: "Americas",
+                religion: "Christianity remains influential, although Canada is culturally diverse and religiously plural.",
+                languages: ["English", "French", "Indigenous languages"],
+                food: "Maple-based dishes, fish, and hearty regional foods reflect the country’s northern landscapes.",
+                dress: "Everyday dress is modern and practical, while Indigenous and ceremonial dress remain meaningful.",
+                traditions: "Hockey, winter festivals, and community gatherings are important cultural practices.",
+                summary: "Canada’s history combines Indigenous civilizations, French and British colonial rule, immigration, and the development of a modern federal state. Its identity is shaped by cultural diversity, regional difference, and a strong relationship to land, wilderness, and shared civic traditions.",
+                events: [
+                    { y: "1867", e: "The Dominion of Canada is created through confederation." },
+                    { y: "1982", e: "Canada patriates its constitution and strengthens its independence from Britain." }
+                ]
+            },
+            chile: {
+                region: "Americas",
+                religion: "Roman Catholicism remains influential, alongside secular and minority communities.",
+                languages: ["Spanish"],
+                food: "Empanadas, seafood, and hearty stews reflect Chile’s long coastal and agricultural traditions.",
+                dress: "Everyday wear is practical, while regional folk dress and ceremonial garments remain significant.",
+                traditions: "Fiestas patrias, family gatherings, and local festivals are important cultural markers.",
+                summary: "Chile has a history shaped by Indigenous societies, Spanish conquest, mining wealth, and the formation of a modern republic. Its political life and cultural identity have been deeply influenced by the Andes, the Pacific, and the struggle over inequality and democratic change.",
+                events: [
+                    { y: "1810", e: "Chile begins its movement toward independence from Spain." },
+                    { y: "1973", e: "The military coup deepens a period of authoritarian rule before later democratic restoration." }
+                ]
+            },
+            colombia: {
+                region: "Americas",
+                religion: "Roman Catholicism remains important, though religious diversity is growing.",
+                languages: ["Spanish"],
+                food: "Arepas, bandeja paisa, and coffee-based traditions reflect the country’s agricultural and regional diversity.",
+                dress: "Traditional Andean dress and urban fashion both matter in public life and celebration.",
+                traditions: "Music, dance, festivals, and family-centered social customs are central to culture.",
+                summary: "Colombia has a history shaped by Indigenous chiefdoms, Spanish colonial rule, the export economy, and the long struggle against conflict and inequality. Its cultural identity is rooted in regional diversity, Afro-descendant and Indigenous heritage, and a rich tradition of music and literature.",
+                events: [
+                    { y: "1810", e: "Colombia begins its independence movement from Spain." },
+                    { y: "1886", e: "The federal republic is replaced by a more centralized state structure." }
+                ]
+            },
+            croatia: {
+                region: "Europe",
+                religion: "Catholicism and Orthodox Christianity are both important historical traditions.",
+                languages: ["Croatian"],
+                food: "Peka, stews, and seafood show the country’s Adriatic and inland culinary links.",
+                dress: "Traditional folk dress remains visible in regional festivals and heritage events.",
+                traditions: "Folk dance, family celebrations, and seasonal festivals are important cultural practices.",
+                summary: "Croatia’s history has been shaped by medieval kingdoms, the Austro-Hungarian Empire, and the complex politics of the Balkans. It has also preserved a strong cultural identity through language, religion, coastal trade, and the memory of the Yugoslav era.",
+                events: [
+                    { y: "925", e: "Croatia becomes a medieval kingdom under Tomislav." },
+                    { y: "1991", e: "Croatia declares independence from Yugoslavia." }
+                ]
+            },
+            cuba: {
+                region: "Caribbean",
+                religion: "Roman Catholicism remains influential, alongside Afro-Cuban religious traditions.",
+                languages: ["Spanish"],
+                food: "Rice, beans, roasted meats, and tropical fruit reflect Cuba’s Creole culinary traditions.",
+                dress: "Colorful dress, formalwear, and everyday clothing all reflect the island’s mixed cultural heritage.",
+                traditions: "Music, dance, family life, and Carnival-style celebration are central to identity.",
+                summary: "Cuba’s history is deeply shaped by Indigenous societies, Spanish colonial rule, African slavery, and the Cuban Revolution. Its culture reflects both colonial inheritance and the resilience of communities that forged a distinctive national identity through struggle and creativity.",
+                events: [
+                    { y: "1492", e: "Christopher Columbus lands on the island during early Spanish expansion." },
+                    { y: "1959", e: "Fidel Castro’s revolution transforms Cuban politics and society." }
+                ]
+            },
+            denmark: {
+                region: "Europe",
+                religion: "Lutheran Christianity is the dominant religious tradition.",
+                languages: ["Danish"],
+                food: "Smørrebrød, open-faced sandwiches, and seafood reflect Denmark’s maritime heritage.",
+                dress: "Traditional costume and modern Nordic fashion both play a role in public identity.",
+                traditions: "Christmas customs, seasonal celebrations, and community-based traditions are important.",
+                summary: "Denmark has a long history of monarchy, trade, and maritime power, and it became one of the most influential states of the Scandinavian world. Its modern identity is tied to welfare politics, social trust, and a strong cultural relationship to the sea.",
+                events: [
+                    { y: "965", e: "King Harald Bluetooth helps establish Christian Denmark." },
+                    { y: "1849", e: "Denmark adopts a constitution that modernizes the monarchy." }
+                ]
+            },
+            egypt: {
+                region: "Africa",
+                religion: "Islam is dominant, with significant Christian communities and deep historical links to ancient Egyptian religious traditions.",
+                languages: ["Arabic"],
+                food: "Bread, legumes, rice, and festive dishes reflect the long agricultural history of the Nile.",
+                dress: "Traditional robes and modern urban styles coexist across social settings.",
+                traditions: "Hospitality, tea, family gatherings, and religious festivals remain central to life.",
+                summary: "Egypt’s history stretches from the pharaonic world to the age of Islam and modern nationalism, making it one of the most important civilizations in world history. Its identity is shaped by the Nile, monumental architecture, religious tradition, and the long continuity of statehood.",
+                events: [
+                    { y: "c. 3100 BCE", e: "King Menes unifies Upper and Lower Egypt." },
+                    { y: "1922", e: "Egypt officially gains independence from British influence." }
+                ]
+            },
+            finland: {
+                region: "Europe",
+                religion: "Lutheran Christianity remains influential, though Finland is also secular and plural.",
+                languages: ["Finnish", "Swedish"],
+                food: "Salmon, rye bread, and berry-based dishes reflect the country’s northern environment.",
+                dress: "Traditional clothing remains important in heritage events, while modern styles are common in daily life.",
+                traditions: "Sauna culture, seasonal festivals, and family traditions are central to identity.",
+                summary: "Finland’s history is shaped by the long development of a Nordic state, the pressures of imperial power, and the experience of independence in the twentieth century. Its culture is deeply associated with nature, education, and social welfare.",
+                events: [
+                    { y: "1917", e: "Finland declares independence from Russia." },
+                    { y: "1944", e: "The country survives the Second World War and rebuilds its political system." }
+                ]
+            },
+            georgia: {
+                region: "Asia",
+                religion: "Orthodox Christianity is a major religious and cultural force.",
+                languages: ["Georgian"],
+                food: "Khachapuri, khinkali, and grilled meats reflect the country’s rich regional cuisine.",
+                dress: "Traditional garments and festive clothing continue to matter in heritage settings.",
+                traditions: "Wine culture, church festivals, and family hospitality are important social values.",
+                summary: "Georgia has a long history of kingdom-building, Christian statehood, and cultural survival in the Caucasus. Its modern identity is shaped by ancient traditions, a distinctive language, and the experience of Soviet rule followed by independence.",
+                events: [
+                    { y: "4th century", e: "Georgia adopts Christianity as a state religion." },
+                    { y: "1991", e: "Georgia regains independence from the Soviet Union." }
+                ]
+            },
+            ghana: {
+                region: "Africa",
+                religion: "Christianity and Islam are both prominent, alongside Indigenous belief systems.",
+                languages: ["English", "Akan", "Ga", "Dagbani"],
+                food: "Jollof rice, banku, and soups reflect the country’s rich West African culinary traditions.",
+                dress: "Clothing often signals ethnicity, religion, and occasion in both urban and rural settings.",
+                traditions: "Music, festivals, and family-centered celebrations remain central to life.",
+                summary: "Ghana’s history includes powerful Akan states, Atlantic trade, British colonial rule, and a leading role in African independence movements. The country is often remembered as a major pioneer of postcolonial democracy and regional leadership in West Africa.",
+                events: [
+                    { y: "1957", e: "Ghana becomes the first sub-Saharan African colony to gain independence." },
+                    { y: "1981", e: "The country experiences a military coup that reshapes its political trajectory." }
+                ]
+            },
+            greece: {
+                region: "Europe",
+                religion: "Eastern Orthodoxy is the dominant religious tradition.",
+                languages: ["Greek"],
+                food: "Moussaka, olive dishes, and seafood reflect the country’s Mediterranean culinary heritage.",
+                dress: "Traditional costume and modern urban fashion both carry cultural importance.",
+                traditions: "Religious feasts, family meals, and local festivals remain central to cultural life.",
+                summary: "Greece has a history that reaches back to classical civilization and the rise of democracy, philosophy, and the city-state. Its cultural identity remains strongly tied to ancient heritage, the Orthodox Church, and the modern nation-state formed after the Ottoman era.",
+                events: [
+                    { y: "c. 500 BCE", e: "The classical Greek world develops democracy and influential philosophical traditions." },
+                    { y: "1830", e: "Greece gains independence from the Ottoman Empire." }
+                ]
+            },
+            indonesia: {
+                region: "Asia",
+                religion: "Islam is the majority religion, alongside diverse local traditions and smaller Christian and Hindu communities.",
+                languages: ["Indonesian", "regional languages"],
+                food: "Rice, sambal, satay, and regional dishes reflect Indonesia’s extraordinary diversity.",
+                dress: "Traditional garments and modern styles both matter, especially in ceremonial and regional settings.",
+                traditions: "Religious festivals, village customs, and family obligations remain highly important.",
+                summary: "Indonesia’s history spans powerful Hindu-Buddhist kingdoms, Islamic trade networks, colonial rule, and the struggle for independence. As the world’s largest archipelagic state, it is shaped by extraordinary cultural diversity and a strong national identity built from many islands and languages.",
+                events: [
+                    { y: "1945", e: "Indonesia declares independence from the Netherlands." },
+                    { y: "1998", e: "The fall of the New Order reshapes the country’s political life." }
+                ]
+            },
+            ireland: {
+                region: "Europe",
+                religion: "Christianity, especially Roman Catholicism, has strongly influenced Irish history and identity.",
+                languages: ["Irish", "English"],
+                food: "Potatoes, soda bread, and seafood reflect the island’s agricultural and maritime traditions.",
+                dress: "Traditional costume and modern clothing both matter in festival and everyday life.",
+                traditions: "Music, storytelling, and seasonal festivals are highly valued cultural practices.",
+                summary: "Ireland’s history is shaped by early Christian culture, Viking contact, medieval kingdoms, and the long struggle for independence from Britain. Its identity is deeply tied to language, religion, migration, and the memory of colonization and cultural survival.",
+                events: [
+                    { y: "1922", e: "The Irish Free State is established after the War of Independence." },
+                    { y: "1998", e: "The Good Friday Agreement reshapes politics on the island." }
+                ]
+            },
+            israel: {
+                region: "Asia",
+                religion: "Judaism, Islam, and Christianity all shape the region’s sacred history and cultural life.",
+                languages: ["Hebrew", "Arabic"],
+                food: "Falafel, hummus, and regional Levantine dishes reflect the country’s diverse culinary heritage.",
+                dress: "Modern everyday wear is common, while religious dress and ceremonial garments remain meaningful.",
+                traditions: "Religious festivals, family life, and public memory are central to society.",
+                summary: "Israel’s history is inseparable from the ancient civilizations of the Levant, the development of Judaism, and the modern struggle for national self-determination. Its identity is shaped by religious memory, migration, conflict, and the effort to build a modern state in a contested region.",
+                events: [
+                    { y: "1948", e: "Israel declares independence and begins a new phase of statehood." },
+                    { y: "1967", e: "The Six-Day War transforms the country’s strategic and political position." }
+                ]
+            },
+            kenya: {
+                region: "Africa",
+                religion: "Christianity, Islam, and Indigenous belief systems all influence daily life.",
+                languages: ["Swahili", "English", "regional languages"],
+                food: "Ugali, nyama choma, and stews reflect the country’s agricultural and pastoral heritage.",
+                dress: "Clothing styles vary by community, region, and occasion, with modern urban fashion also common.",
+                traditions: "Music, dance, hospitality, and community ceremonies remain important cultural values.",
+                summary: "Kenya’s history includes ancient trading relations, Swahili coastal culture, colonial rule, and a leading role in postcolonial African politics. Its national identity is shaped by ethnic diversity, the highlands, wildlife, and the experience of modernization.",
+                events: [
+                    { y: "1963", e: "Kenya gains independence from Britain." },
+                    { y: "2002", e: "The country adopts a new constitution that reshapes its political framework." }
+                ]
+            },
+            malaysia: {
+                region: "Asia",
+                religion: "Islam is the majority religion, alongside Buddhism, Christianity, Hinduism, and Indigenous traditions.",
+                languages: ["Malay", "English", "regional languages"],
+                food: "Nasi lemak, satay, and curries reflect the country’s Malay, Chinese, Indian, and Indigenous influences.",
+                dress: "Traditional clothing and modern urban fashion both matter in public life and celebration.",
+                traditions: "Festivals, food culture, and family obligations are central to social identity.",
+                summary: "Malaysia has a history shaped by Malay sultanates, trade routes, British colonial rule, and the blending of many ethnic communities. Its modern national identity is built on diversity, economic development, and a stable constitutional monarchy.",
+                events: [
+                    { y: "1957", e: "Malaysia gains independence from Britain." },
+                    { y: "1963", e: "The Federation of Malaysia is formed through the inclusion of Sabah and Sarawak." }
+                ]
+            },
+            morocco: {
+                region: "Africa",
+                religion: "Islam is the predominant religion, with significant cultural and historical ties to Arab and Berber traditions.",
+                languages: ["Arabic", "Berber"],
+                food: "Tagine, couscous, and preserved foods reflect the country’s long history of trade and agriculture.",
+                dress: "Traditional robes, djellabas, and modern urban clothing all play a role in identity.",
+                traditions: "Hospitality, family gatherings, and religious festivals remain deeply important.",
+                summary: "Morocco’s history spans ancient Berber kingdoms, Arab expansion, the Moroccan dynasties, and European imperial contact. Its identity is shaped by a mixture of Islamic heritage, regional diversity, and a long role as a cultural and commercial bridge between Africa and Europe.",
+                events: [
+                    { y: "11th century", e: "The Almoravid dynasty helps establish a major imperial power in the region." },
+                    { y: "1956", e: "Morocco regains independence from France and Spain." }
+                ]
+            },
+            netherlands: {
+                region: "Europe",
+                religion: "Christianity remains significant, though the Netherlands is now largely secular and plural.",
+                languages: ["Dutch"],
+                food: "Cheese, stroopwafels, and hearty bread traditions reflect the country’s market culture and agriculture.",
+                dress: "Traditional dress and modern urban fashion both appear in festivals and daily life.",
+                traditions: "Canal life, holiday customs, and community celebrations remain important.",
+                summary: "The Netherlands has a history shaped by commerce, maritime power, religious conflict, and the long development of a constitutional state. Its culture is strongly tied to trade, tolerance, and a distinctive balance between tradition and innovation.",
+                events: [
+                    { y: "1581", e: "The Dutch revolt begins the path toward independence from Spain." },
+                    { y: "1815", e: "The kingdom is reorganized under a constitutional monarchy." }
+                ]
+            },
+            "new-zealand": {
+                region: "Oceania",
+                religion: "Christianity and Indigenous Māori religious traditions both remain important.",
+                languages: ["English", "Māori"],
+                food: "Seafood, lamb, and comfort foods reflect the country’s agricultural and coastal identity.",
+                dress: "Modern everyday clothing is common, while ceremonial dress and Māori design remain meaningful.",
+                traditions: "Māori ceremonies, sport, and community events are central to cultural life.",
+                summary: "New Zealand’s history is shaped by Māori settlement, British colonization, and the development of a modern democratic state. Its identity is strongly tied to Indigenous heritage, land stewardship, and the country’s place in the Pacific world.",
+                events: [
+                    { y: "1840", e: "The Treaty of Waitangi establishes the constitutional basis for Māori and British relations." },
+                    { y: "1907", e: "New Zealand becomes a self-governing dominion within the British Empire." }
+                ]
+            },
+            nigeria: {
+                region: "Africa",
+                religion: "Islam, Christianity, and many Indigenous belief systems shape cultural life.",
+                languages: ["English", "Hausa", "Yoruba", "Igbo"],
+                food: "Jollof rice, suya, and pounded yam reflect Nigeria’s regional diversity and agricultural traditions.",
+                dress: "Clothing often reflects ethnicity, religion, and occasion across the country’s many communities.",
+                traditions: "Music, dance, kinship systems, and festivals remain central to social life.",
+                summary: "Nigeria’s history includes ancient kingdoms, long-distance trade, colonial rule, and a major role in modern African politics. It is one of the continent’s most populous and culturally diverse states, and its identity is shaped by many languages, religions, and regional traditions.",
+                events: [
+                    { y: "c. 1500 BCE", e: "The Nok culture demonstrates early ironworking and artistic production." },
+                    { y: "1960", e: "Nigeria gains independence from Britain." }
+                ]
+            },
+            norway: {
+                region: "Europe",
+                religion: "Lutheran Christianity is the major religious tradition.",
+                languages: ["Norwegian"],
+                food: "Seafood, potatoes, and preserved foods reflect the country’s northern coastal life.",
+                dress: "Traditional dress and modern Scandinavian fashion both appear in public life and ceremony.",
+                traditions: "Outdoor life, winter traditions, and community celebrations remain important.",
+                summary: "Norway has a history shaped by Viking heritage, medieval kingdoms, and the emergence of a modern constitutional monarchy. Its identity is closely tied to the sea, the welfare state, and a strong sense of national independence in the Nordic world.",
+                events: [
+                    { y: "1814", e: "Norway adopts a constitution and enters a union with Sweden." },
+                    { y: "1905", e: "Norway gains full independence from Sweden." }
+                ]
+            },
+            pakistan: {
+                region: "Asia",
+                religion: "Islam is the predominant religion and a defining force in public life.",
+                languages: ["Urdu", "English", "regional languages"],
+                food: "Biryani, kebabs, and breads reflect the country’s Islamic and South Asian culinary traditions.",
+                dress: "Traditional clothing and modern urban fashion are both common, with regional variation.",
+                traditions: "Family honor, hospitality, and religious festivals remain highly significant.",
+                summary: "Pakistan’s history is rooted in the ancient civilizations of South Asia, Islamic empires, and the movement for a Muslim homeland in British India. Its national identity is tightly connected to religion, language, and the memory of partition and state formation.",
+                events: [
+                    { y: "1947", e: "Pakistan is created as an independent state after the partition of British India." },
+                    { y: "1971", e: "Bangladesh separates from Pakistan, reshaping the country’s political landscape." }
+                ]
+            },
+            philippines: {
+                region: "Asia",
+                religion: "Christianity is dominant, alongside Indigenous and Muslim communities.",
+                languages: ["Filipino", "English", "regional languages"],
+                food: "Adobo, lechon, and rice-based dishes reflect centuries of trade and local agriculture.",
+                dress: "Traditional garments and modern urban fashion coexist, especially during festivals and ceremonies.",
+                traditions: "Family loyalty, fiestas, and community celebrations remain central to life.",
+                summary: "The Philippines has a history shaped by Indigenous societies, Hindu-Buddhist and Islamic trade networks, Spanish colonization, and American rule. Its modern identity is the product of migration, religion, and a long struggle for national sovereignty.",
+                events: [
+                    { y: "1565", e: "Spanish colonial rule begins in the islands." },
+                    { y: "1946", e: "The Philippines gains independence from the United States." }
+                ]
+            },
+            portugal: {
+                region: "Europe",
+                religion: "Roman Catholicism has had a major historical and cultural influence.",
+                languages: ["Portuguese"],
+                food: "Seafood, bread, stews, and pastries reflect the country’s Atlantic and Mediterranean links.",
+                dress: "Traditional costume and modern European fashion both matter in public and ceremonial life.",
+                traditions: "Festivals, religious celebrations, and family-centered customs remain significant.",
+                summary: "Portugal’s history is tied to early maritime exploration, empire, and the spread of Christianity across the Atlantic world. Its cultural identity is shaped by seafaring tradition, Catholic heritage, and a long historical role in global exchange.",
+                events: [
+                    { y: "1143", e: "Portugal begins its rise as an independent kingdom." },
+                    { y: "1498", e: "Vasco da Gama opens a sea route to India and expands Portugal’s global reach." }
+                ]
+            },
+            romania: {
+                region: "Europe",
+                religion: "Eastern Orthodoxy is the dominant religious tradition.",
+                languages: ["Romanian"],
+                food: "Sarma, stews, and breads reflect a cuisine shaped by Balkan and regional influences.",
+                dress: "Traditional costume and modern urban dress both remain culturally meaningful.",
+                traditions: "Orthodox festivals, folk music, and family-centered customs are important.",
+                summary: "Romania has a history shaped by Dacian roots, Roman rule, medieval statehood, Ottoman influence, and the rise of modern nationalism. Its identity is strongly tied to language, Orthodox Christianity, and the memory of regional conflict and cultural endurance.",
+                events: [
+                    { y: "14th century", e: "The Wallachian and Moldavian principalities develop into early Romanian states." },
+                    { y: "1877", e: "Romania gains independence from the Ottoman Empire." }
+                ]
+            },
+            russia: {
+                region: "Europe",
+                religion: "Orthodox Christianity has had a major historical influence, along with secular and minority communities.",
+                languages: ["Russian"],
+                food: "Borscht, dumplings, and bread-based dishes reflect the country’s broad Eurasian culinary traditions.",
+                dress: "Traditional costume and modern fashion both reflect the country’s regional and imperial history.",
+                traditions: "Holiday customs, literature, and family life remain central to social culture.",
+                summary: "Russia’s history spans medieval principalities, Mongol rule, the rise of the tsarist empire, Soviet power, and the post-Soviet era. Its identity is shaped by vast territory, imperial ambition, religious tradition, and the tension between central authority and regional diversity.",
+                events: [
+                    { y: "1547", e: "Ivan IV crowns himself tsar and expands Muscovite authority." },
+                    { y: "1991", e: "The Soviet Union dissolves and Russia emerges as an independent state." }
+                ]
+            },
+            "saudi-arabia": {
+                region: "Asia",
+                religion: "Islam is the central religious and cultural force of the country.",
+                languages: ["Arabic"],
+                food: "Rice, lamb, dates, and aromatic dishes reflect the country’s desert and trading traditions.",
+                dress: "Traditional garments and modern urban clothing both express social and religious identity.",
+                traditions: "Religious festivals, hospitality, and family obligations remain especially important.",
+                summary: "Saudi Arabia’s history is linked to the early expansion of Islam, the rise of the Arabian kingdoms, and the modern consolidation of the state under the Al Saud dynasty. Its cultural identity is deeply tied to religion, the Hijaz, and the politics of oil and reform in the modern era.",
+                events: [
+                    { y: "1932", e: "The Kingdom of Saudi Arabia is unified under the Al Saud dynasty." },
+                    { y: "1973", e: "Oil wealth transforms the kingdom’s economy and global role." }
+                ]
+            },
+            "south-africa": {
+                region: "Africa",
+                religion: "Christianity, Islam, and Indigenous belief systems all shape communities across the country.",
+                languages: ["Zulu", "Xhosa", "Afrikaans", "English"],
+                food: "Braai, bobotie, and maize-based dishes reflect the country’s mixed heritage.",
+                dress: "Clothing styles range from traditional ceremonial dress to modern urban fashion.",
+                traditions: "Music, dance, sports, and community rituals are central to public life.",
+                summary: "South Africa’s history is shaped by Indigenous kingdoms, colonial settlement, the apartheid system, and the long struggle for democracy. Its identity is defined by remarkable diversity, memory of racial injustice, and the effort to build a more equal society.",
+                events: [
+                    { y: "1910", e: "The Union of South Africa is established under British and Afrikaner rule." },
+                    { y: "1994", e: "Democratic elections end apartheid and begin a new constitutional era." }
+                ]
+            },
+            spain: {
+                region: "Europe",
+                religion: "Roman Catholicism has had a profound historical influence on Spanish life.",
+                languages: ["Spanish"],
+                food: "Paella, tapas, and olive-based dishes reflect the country’s Mediterranean heritage.",
+                dress: "Traditional costume, flamenco dress, and modern urban fashion all matter in cultural expression.",
+                traditions: "Festivals, religious processions, and family-centered celebrations remain important.",
+                summary: "Spain’s history includes Roman rule, medieval kingdoms, the Reconquista, imperial expansion, and modern democratic development. Its identity is shaped by regional diversity, Catholic tradition, and its role as a major force in the Atlantic world.",
+                events: [
+                    { y: "1492", e: "The Catholic Monarchs complete the Reconquista and sponsor the voyage of Columbus." },
+                    { y: "1978", e: "Spain adopts a democratic constitution after Franco’s dictatorship." }
+                ]
+            },
+            sweden: {
+                region: "Europe",
+                religion: "Lutheran Christianity is historically important, with modern secular society also prominent.",
+                languages: ["Swedish"],
+                food: "Fish, rye bread, and seasonal dishes reflect the country’s northern climate and maritime traditions.",
+                dress: "Traditional dress and modern Nordic style coexist in cultural life.",
+                traditions: "Midsummer, sauna culture, and family celebrations are cherished social traditions.",
+                summary: "Sweden has a history shaped by Viking heritage, medieval kingdoms, and the rise of a modern welfare state. Its identity is closely tied to social equality, democratic institutions, and a strong cultural relationship to nature and design.",
+                events: [
+                    { y: "1523", e: "Gustav Vasa begins the consolidation of the Swedish state." },
+                    { y: "1814", e: "Sweden adopts a constitutional monarchy and modern political institutions." }
+                ]
+            },
+            switzerland: {
+                region: "Europe",
+                religion: "Christian traditions remain important, though Switzerland is highly secular and diverse.",
+                languages: ["German", "French", "Italian", "Romansh"],
+                food: "Cheese, chocolate, and alpine dishes reflect the country’s mountain economy and regional variety.",
+                dress: "Traditional alpine costume and modern urban fashion are both meaningful.",
+                traditions: "Local festivals, mountain culture, and civic traditions are deeply rooted in public life.",
+                summary: "Switzerland’s history is tied to mountain cantons, medieval alliances, and the development of neutrality and federalism. Its identity is shaped by linguistic diversity, regional autonomy, and a reputation for diplomacy and precision.",
+                events: [
+                    { y: "1291", e: "The Swiss Confederation emerges through a pact of mountain cantons." },
+                    { y: "1815", e: "The Congress of Vienna recognizes Swiss neutrality and independence." }
+                ]
+            },
+            turkey: {
+                region: "Asia",
+                religion: "Islam is the dominant religion, alongside secular state traditions and diverse minority communities.",
+                languages: ["Turkish"],
+                food: "Kebabs, meze, and bread-based dishes reflect the country’s Anatolian and Ottoman heritage.",
+                dress: "Traditional garments and modern urban fashion both express regional and social identity.",
+                traditions: "Hospitality, tea culture, and religious and national holidays are highly significant.",
+                summary: "Turkey’s history connects the ancient Anatolian world, the Byzantine Empire, the Ottoman Empire, and the modern republic founded by Mustafa Kemal Atatürk. Its identity is shaped by geography, religious tradition, and the effort to balance empire and modern statehood.",
+                events: [
+                    { y: "1453", e: "The Ottoman Empire captures Constantinople and transforms the eastern Mediterranean world." },
+                    { y: "1923", e: "Turkey becomes a republic under the leadership of Atatürk." }
+                ]
+            },
+            ukraine: {
+                region: "Europe",
+                religion: "Orthodox Christianity is the dominant religious tradition, alongside Catholic and secular communities.",
+                languages: ["Ukrainian", "Russian"],
+                food: "Borscht, dumplings, and bread-based dishes reflect a long agricultural and eastern European tradition.",
+                dress: "Traditional embroidery and festive garments remain important in cultural memory.",
+                traditions: "Orthodox holidays, folk music, and family customs remain highly significant.",
+                summary: "Ukraine’s history is shaped by medieval principalities, the Polish-Lithuanian and Russian empires, and the experience of Soviet rule. Its modern identity is deeply tied to language, religion, and the struggle for sovereignty in a contested region of Europe.",
+                events: [
+                    { y: "988", e: "Kievan Rus adopts Christianity and becomes a major early Slavic political center." },
+                    { y: "1991", e: "Ukraine declares independence from the Soviet Union." }
+                ]
+            },
+            "united-arab-emirates": {
+                region: "Asia",
+                religion: "Islam is the primary religious tradition, shaping public life and culture.",
+                languages: ["Arabic"],
+                food: "Rice dishes, grilled meats, and dates reflect the region’s trading and desert heritage.",
+                dress: "Traditional garments and modern urban fashion both play a role in local identity.",
+                traditions: "Hospitality, family gatherings, and religious celebrations are central to everyday life.",
+                summary: "The United Arab Emirates has a history rooted in seafaring city-states, tribal politics, and the growth of trade across the Gulf. Its modern identity is defined by rapid development, regional leadership, and the transformation of once-remote communities into global economic centers.",
+                events: [
+                    { y: "1971", e: "The federation of seven emirates forms the United Arab Emirates." },
+                    { y: "2000s", e: "Economic diversification and global finance reshape the federation’s role in the world." }
+                ]
+            },
+            vietnam: {
+                region: "Asia",
+                religion: "Buddhism, folk beliefs, and other traditions remain important across Vietnamese society.",
+                languages: ["Vietnamese"],
+                food: "Pho, rice dishes, and fresh herbs reflect a cuisine shaped by geography and trade.",
+                dress: "Traditional garments and modern everyday clothing both matter in social life.",
+                traditions: "Family duty, festivals, and historical remembrance are highly important cultural values.",
+                summary: "Vietnam’s history spans ancient dynasties, Chinese rule, colonial domination, war, and rapid modernization. Its culture is shaped by resilience, agrarian tradition, and the memory of both foreign intervention and national reunification.",
+                events: [
+                    { y: "938", e: "The country gains independence from Chinese rule under the Later Lê dynasty." },
+                    { y: "1975", e: "Vietnam is reunified after the end of the Vietnam War." }
+                ]
+            }
+        };
+
+        function inferRegion(name) {
+            const normalized = name.toLowerCase();
+            if (["aruba", "bahamas", "barbados", "cuba", "dominica", "dominican republic", "grenada", "haiti", "jamaica", "saint kitts and nevis", "saint lucia", "trinidad and tobago", "curacao", "anguilla", "antigua and barbuda", "belize", "cabo verde", "comoros", "djibouti", "guinea-bissau", "madagascar", "mauritius", "seychelles", "sierra leone", "suriname", "tonga", "vanuatu", "solomon islands", "fiji", "papua new guinea", "samoa"].includes(normalized)) return "Caribbean";
+            if (["argentina", "bolivia", "brazil", "chile", "colombia", "costa rica", "ecuador", "el salvador", "guatemala", "guyana", "honduras", "mexico", "nicaragua", "panama", "paraguay", "peru", "uruguay", "venezuela", "canada", "united states", "belize"].includes(normalized)) return "Americas";
+            if (["australia", "fiji", "kiribati", "marshall islands", "nauru", "new zealand", "palau", "papua new guinea", "samoa", "solomon islands", "tonga", "tuvalu", "vanuatu"].includes(normalized)) return "Oceania";
+            if (["armenia", "azerbaijan", "georgia", "kazakhstan", "kyrgyzstan", "tajikistan", "turkmenistan", "uzbekistan", "cyprus", "israel", "jordan", "kuwait", "oman", "qatar", "saudi arabia", "turkey", "united arab emirates", "yemen", "iran", "iraq", "lebanon", "palestine", "syria", "india", "bangladesh", "bhutan", "maldives", "nepal", "pakistan", "sri lanka", "myanmar", "thailand", "cambodia", "laos", "indonesia", "malaysia", "philippines", "singapore", "timor-leste", "vietnam", "mongolia", "china", "japan", "north korea", "south korea", "taiwan"].includes(normalized)) return "Asia";
+            if (["algeria", "angola", "benin", "botswana", "burkina faso", "burundi", "cameroon", "central african republic", "chad", "comoros", "congo", "cote d'ivoire", "djibouti", "egypt", "eritrea", "ethiopia", "gabon", "gambia", "ghana", "guinea", "guinea-bissau", "kenya", "lesotho", "liberia", "libya", "madagascar", "malawi", "mali", "mauritania", "mauritius", "morocco", "mozambique", "namibia", "niger", "nigeria", "rwanda", "senegal", "seychelles", "sierra leone", "somalia", "south africa", "south sudan", "sudan", "tanzania", "togo", "uganda", "zambia", "zimbabwe", "eswatini", "equatorial guinea", "cabo verde", "democratic republic of the congo"].includes(normalized)) return "Africa";
+            if (["albania", "andorra", "austria", "belarus", "belgium", "bosnia and herzegovina", "bulgaria", "croatia", "cyprus", "czechia", "denmark", "estonia", "finland", "france", "germany", "greece", "hungary", "iceland", "ireland", "italy", "latvia", "liechtenstein", "lithuania", "luxembourg", "malta", "moldova", "monaco", "montenegro", "netherlands", "north macedonia", "norway", "poland", "portugal", "romania", "russia", "san marino", "serbia", "slovakia", "slovenia", "spain", "sweden", "switzerland", "ukraine", "united kingdom", "vatican city"].includes(normalized)) return "Europe";
+            return "Global";
+        }
+
+        function getCountryProfile(name, id) {
+            const specific = countrySpecificProfiles[id];
+            if (specific) return specific;
+
+            const region = inferRegion(name);
+            const profile = regionalProfiles[region] || regionalProfiles.Global;
+            const summary = `${name} is a ${profile.region.toLowerCase()} state whose history has been shaped by ${profile.history}. Its cultural identity has been formed through ${profile.identity}, and its modern story reflects both local continuity and broader regional change.`;
+            const events = [
+                { y: "Early history", e: `${name} develops from earlier communities, trade systems, or local polities.` },
+                { y: "Modern era", e: `${name} enters a new phase of state formation, diplomacy, and national identity.` }
+            ];
+
+            return {
+                region: profile.region,
+                religion: profile.religion,
+                languages: profile.languages,
+                food: profile.food,
+                dress: profile.dress,
+                traditions: profile.traditions,
+                summary,
+                events
+            };
+        }
+        
+        allCountryNames.forEach(name => {
+            const id = name.toLowerCase().replace(/[^a-z0-9]/g, "-");
+            if(!countriesData.find(c => c.id === id)) {
+                const profile = getCountryProfile(name, id);
+                countriesData.push({
+                    id: id,
+                    name: name,
+                    region: profile.region,
+                    capital: "Established Capital",
+                    religion: profile.religion,
+                    languages: profile.languages,
+                    food: profile.food,
+                    dress: profile.dress,
+                    traditions: profile.traditions,
+                    summary: profile.summary,
+                    events: profile.events
+                });
+            }
+        });
+
+        // Alphabetize database list
+        countriesData.sort((a,b) => a.name.localeCompare(b.name));
+
+        // --- RENDER COMPONENT LOGIC ---
+        const listContainer = document.getElementById('countryList');
+        const displayPanel = document.getElementById('displayPanel');
+        const counter = document.getElementById('counter');
+        let activeCountryRequestId = 0;
+
+        function populateSidebar(list) {
+            listContainer.innerHTML = '';
+            list.forEach((country, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'country-btn';
+                btn.innerText = country.name;
+                btn.setAttribute('onclick', `selectCountry('${country.id}')`);
+                btn.setAttribute('data-id', country.id);
+                listContainer.appendChild(btn);
+            });
+            counter.innerText = `Showing ${list.length} countries`;
+        }
+
+        function getCharacterForCountry(country) {
+            const styleById = {
+                afghanistan: { label: 'Afghan cultural guide', kind: 'robe', skin: '#f4c28d', hair: '#2f241d', outfit: '#b45309', trim: '#fde68a', bg: '#fef3c7' },
+                albania: { label: 'Albanian cultural guide', kind: 'folk', skin: '#f4c28d', hair: '#3a2417', outfit: '#1d4ed8', trim: '#f59e0b', bg: '#dbeafe' },
+                algeria: { label: 'Algerian cultural guide', kind: 'robe', skin: '#f4c28d', hair: '#2d1a11', outfit: '#0f766e', trim: '#fde68a', bg: '#ccfbf1' },
+                argentina: { label: 'Argentinian cultural guide', kind: 'cape', skin: '#f4c28d', hair: '#2b1d12', outfit: '#1d4ed8', trim: '#fef2f2', bg: '#bfdbfe' },
+                australia: { label: 'Australian cultural guide', kind: 'casual', skin: '#f4c28d', hair: '#2b1d12', outfit: '#0f766e', trim: '#fde68a', bg: '#ecfeff' },
+                brazil: { label: 'Brazilian cultural guide', kind: 'festival', skin: '#f4c28d', hair: '#2b1d12', outfit: '#d946ef', trim: '#facc15', bg: '#fae8ff' },
+                china: { label: 'Chinese cultural guide', kind: 'kimono', skin: '#f4c28d', hair: '#2b1d12', outfit: '#dc2626', trim: '#fef3c7', bg: '#fee2e2' },
+                egypt: { label: 'Egyptian cultural guide', kind: 'robe', skin: '#f4c28d', hair: '#2b1d12', outfit: '#a16207', trim: '#fde68a', bg: '#fef3c7' },
+                france: { label: 'French cultural guide', kind: 'classic', skin: '#f4c28d', hair: '#2b1d12', outfit: '#1d4ed8', trim: '#fef3c7', bg: '#dbeafe' },
+                germany: { label: 'German cultural guide', kind: 'classic', skin: '#f4c28d', hair: '#2b1d12', outfit: '#374151', trim: '#fbbf24', bg: '#f3f4f6' },
+                india: { label: 'Indian cultural guide', kind: 'sari', skin: '#f4c28d', hair: '#2b1d12', outfit: '#be185d', trim: '#facc15', bg: '#ffe4e6' },
+                italy: { label: 'Italian cultural guide', kind: 'classic', skin: '#f4c28d', hair: '#2b1d12', outfit: '#b91c1c', trim: '#fde68a', bg: '#fee2e2' },
+                japan: { label: 'Japanese cultural guide', kind: 'kimono', skin: '#f4c28d', hair: '#2b1d12', outfit: '#2563eb', trim: '#fef3c7', bg: '#dbeafe' },
+                mexico: { label: 'Mexican cultural guide', kind: 'folk', skin: '#f4c28d', hair: '#2b1d12', outfit: '#0f766e', trim: '#f59e0b', bg: '#ccfbf1' },
+                nigeria: { label: 'Nigerian cultural guide', kind: 'robe', skin: '#f4c28d', hair: '#2b1d12', outfit: '#7c3aed', trim: '#facc15', bg: '#ede9fe' },
+                'united-kingdom': { label: 'British cultural guide', kind: 'classic', skin: '#f4c28d', hair: '#2b1d12', outfit: '#475569', trim: '#facc15', bg: '#f8fafc' },
+                'united-states': { label: 'American cultural guide', kind: 'casual', skin: '#f4c28d', hair: '#2b1d12', outfit: '#2563eb', trim: '#fef3c7', bg: '#dbeafe' }
+            };
+
+            const style = styleById[country.id] || {
+                label: `${country.name} cultural guide`,
+                kind: country.region && country.region.includes('Africa') ? 'robe' : country.region && country.region.includes('Asia') ? 'kimono' : 'casual',
+                skin: '#f4c28d',
+                hair: '#2b1d12',
+                outfit: '#4f46e5',
+                trim: '#facc15',
+                bg: '#eef2ff'
+            };
+
+            const accessoryMarkup = style.kind === 'kimono'
+                ? `<path d="M46 64h28" stroke="${style.trim}" stroke-width="4" stroke-linecap="round"/>`
+                : style.kind === 'sari'
+                    ? `<path d="M44 66h32" stroke="${style.trim}" stroke-width="5" stroke-linecap="round"/>`
+                    : `<path d="M40 70h40" stroke="${style.trim}" stroke-width="4" stroke-linecap="round"/>`;
+
+            const outfitMarkup = style.kind === 'kimono'
+                ? `<path d="M34 58h52c-4 22-10 36-26 36S38 80 34 58Z" fill="${style.outfit}"/><path d="M40 64h40" stroke="${style.trim}" stroke-width="3" stroke-linecap="round"/>`
+                : style.kind === 'sari'
+                    ? `<path d="M35 58h50c-4 20-10 34-25 34S39 78 35 58Z" fill="${style.outfit}"/><path d="M40 64h40" stroke="${style.trim}" stroke-width="4" stroke-linecap="round"/>`
+                    : style.kind === 'folk'
+                        ? `<path d="M33 58h54c-5 19-11 32-27 32S38 77 33 58Z" fill="${style.outfit}"/><path d="M38 74c8-8 36-8 44 0" stroke="${style.trim}" stroke-width="4" stroke-linecap="round"/>`
+                        : style.kind === 'festival'
+                            ? `<path d="M33 58h54c-6 18-12 32-27 32S39 76 33 58Z" fill="${style.outfit}"/><path d="M34 84h52" stroke="${style.trim}" stroke-width="5" stroke-linecap="round"/>`
+                            : style.kind === 'cape'
+                                ? `<path d="M34 58h52c-4 18-10 32-26 32S38 76 34 58Z" fill="${style.outfit}"/><path d="M42 60c8-8 28-8 36 0" stroke="${style.trim}" stroke-width="4" stroke-linecap="round"/>`
+                                : `<path d="M34 58h52c-4 20-10 34-26 34S38 78 34 58Z" fill="${style.outfit}"/><path d="M38 70h44" stroke="${style.trim}" stroke-width="4" stroke-linecap="round"/>`;
+
+            return {
+                label: style.label,
+                avatarHtml: `
+                    <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" aria-label="${style.label}">
+                        <circle cx="60" cy="70" r="46" fill="${style.bg}" opacity="0.8"/>
+                        <circle cx="60" cy="38" r="16" fill="${style.skin}"/>
+                        <path d="M44 40c1-16 30-16 32 0-6 0-10 4-16 4s-10-4-16-4Z" fill="${style.hair}"/>
+                        <rect x="40" y="56" width="40" height="46" rx="18" fill="${style.outfit}"/>
+                        ${outfitMarkup}
+                        <rect x="44" y="102" width="14" height="24" rx="7" fill="${style.outfit}"/>
+                        <rect x="62" y="102" width="14" height="24" rx="7" fill="${style.outfit}"/>
+                        ${accessoryMarkup}
+                        <circle cx="55" cy="38" r="2" fill="#2d1b12"/>
+                        <circle cx="65" cy="38" r="2" fill="#2d1b12"/>
+                        <path d="M54 47c4 3 8 3 12 0" stroke="#a66b41" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="82" cy="70" r="8" fill="${style.trim}" opacity="0.55"/>
+                    </svg>
+                `
+            };
+        }
+
+        function buildNarrationText(country) {
+            const details = [
+                country.summary,
+                `Religion: ${country.religion}`,
+                `Language: ${Array.isArray(country.languages) ? country.languages.join(', ') : country.languages}`,
+                `Food: ${country.food}`,
+                `Dress: ${country.dress}`,
+                `Traditions: ${country.traditions}`
+            ].filter(Boolean);
+            return `${country.name}. ${details.join('. ')}`;
+        }
+
+        function playCountryNarration(country) {
+            if (!('speechSynthesis' in window)) {
+                alert('Speech playback is not supported in this browser.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(buildNarrationText(country));
+            utterance.lang = 'en-US';
+            utterance.rate = 0.95;
+            utterance.pitch = 1;
+            const avatar = document.querySelector('.character-avatar');
+            if (avatar) {
+                avatar.classList.add('speaking');
+            }
+            utterance.onend = () => {
+                if (avatar) avatar.classList.remove('speaking');
+            };
+            utterance.onerror = () => {
+                if (avatar) avatar.classList.remove('speaking');
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function renderCountry(country) {
+            let hash = 0;
+            for (let i = 0; i < country.name.length; i++) {
+                hash = country.name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const hueA = Math.abs(hash % 360);
+            const hueB = (hueA + 120) % 360;
+            const gradientStyle = `background: linear-gradient(135deg, hsl(${hueA}, 85%, 45%) 0%, hsl(${hueB}, 90%, 55%) 100%)`;
+            const flagUrl = country.flagUrl || (country.flagCode ? `https://flagcdn.com/w320/${country.flagCode.toLowerCase()}.png` : '');
+            const flagMarkup = flagUrl
+                ? `<div class="flag-graphic"><img class="flag-image" src="${flagUrl}" alt="${country.name} flag" onerror="this.style.display='none';"></div>`
+                : `<div class="flag-graphic" style="${gradientStyle}"></div>`;
+            const imageMarkup = country.imageUrl
+                ? `<div class="hero-image-card"><img class="hero-image" src="${country.imageUrl}" alt="${country.name} overview" onerror="this.style.display='none';"></div>`
+                : '';
+            const character = getCharacterForCountry(country);
+            const videoUrl = country.youtubeUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(country.name + ' history documentary')}`;
+
+            const detailItems = [
+                { title: 'Religion', value: country.religion },
+                { title: 'Language', value: Array.isArray(country.languages) ? country.languages.join(', ') : country.languages },
+                { title: 'Food', value: country.food },
+                { title: 'Dress', value: country.dress },
+                { title: 'Traditions', value: country.traditions }
+            ].filter(item => item.value && item.value.trim());
+
+            const detailCardsHtml = detailItems.length ? `
+                <div class="detail-grid">
+                    ${detailItems.map(item => `
+                        <div class="fact-card">
+                            <h4>${item.title}</h4>
+                            <p>${item.value}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            const detailSectionsHtml = detailItems.length ? `
+                <h3 style="margin: 20px 0 15px; color:var(--text-main);">Culture & Daily Life</h3>
+                <div class="detail-sections">
+                    ${detailItems.map(item => `
+                        <details class="detail-section" open>
+                            <summary>${item.title}</summary>
+                            <div class="detail-content">${item.value}</div>
+                        </details>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            displayPanel.innerHTML = `
+                <div class="media-stack">
+                    ${flagMarkup}
+                    ${imageMarkup}
+                </div>
+                <div class="action-bar">
+                    <button class="action-btn" onclick="playCountryNarration(${JSON.stringify(country)})">🔊 Play narration</button>
+                    <a class="video-link" href="${videoUrl}" target="_blank" rel="noopener noreferrer">🎥 Watch history video</a>
+                </div>
+                <div class="character-card">
+                    <div class="character-avatar">${character.avatarHtml}</div>
+                    <div class="character-copy">
+                        <h4>${character.label}</h4>
+                        <p>${country.name} is brought to life with a friendly AI-style guide dressed in clothing inspired by the country’s cultural traditions.</p>
+                    </div>
+                </div>
+                <h2 class="country-title">${country.name}</h2>
+                <div class="meta-badges">
+                    <span class="badge">Region: ${country.region}</span>
+                    <span class="badge accent">Capital: ${country.capital}</span>
+                </div>
+                <p class="overview-text">${country.summary}</p>
+                ${detailCardsHtml}
+                ${detailSectionsHtml}
+                <h3 style="margin-bottom:15px; color:var(--text-main);">Historical Timeline</h3>
+                <div class="timeline">
+                    ${country.events.map((ev, idx) => `
+                        <div class="timeline-item" style="animation-delay: ${idx * 0.15}s">
+                            <span class="year-tag">${ev.y}</span>
+                            <p>${ev.e}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        async function enrichCountryData(country, requestId) {
+            try {
+                const countryResponse = await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(country.name)}?fields=flags,cca2`);
+                if (countryResponse.ok) {
+                    const countryData = await countryResponse.json();
+                    const firstMatch = Array.isArray(countryData) ? countryData[0] : null;
+                    if (firstMatch) {
+                        country.flagUrl = firstMatch.flags?.png || firstMatch.flags?.svg || country.flagUrl;
+                        country.flagCode = (firstMatch.cca2 || country.flagCode || '').toLowerCase();
+                    }
+                }
+            } catch (error) {
+                console.warn('Flag lookup failed for', country.name, error);
+            }
+
+            try {
+                const wikiResponse = await fetch(`https://en.wikipedia.org/w/api.php?action=query&origin=*&format=json&prop=pageimages&titles=${encodeURIComponent(country.name)}&pithumbsize=320`);
+                if (wikiResponse.ok) {
+                    const wikiData = await wikiResponse.json();
+                    const pages = wikiData.query && wikiData.query.pages ? Object.values(wikiData.query.pages) : [];
+                    const page = pages[0];
+                    if (page && page.thumbnail && page.thumbnail.source) {
+                        country.imageUrl = page.thumbnail.source;
+                    }
+                }
+            } catch (error) {
+                console.warn('Wikipedia image lookup failed for', country.name, error);
+            }
+
+            if (requestId === activeCountryRequestId) {
+                renderCountry(country);
+            }
+        }
+
+        function selectCountry(id) {
+            const buttons = document.querySelectorAll('.country-btn');
+            buttons.forEach(b => b.classList.remove('active'));
+            
+            const targetBtn = Array.from(buttons).find(b => b.getAttribute('data-id') === id);
+            if(targetBtn) targetBtn.classList.add('active');
+
+            const country = countriesData.find(c => c.id === id);
+            if(!country) return;
+
+            displayPanel.dataset.activeCountryId = country.id;
+            renderCountry(country);
+            activeCountryRequestId += 1;
+            enrichCountryData(country, activeCountryRequestId);
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchBox').value.toLowerCase();
+            const filtered = countriesData.filter(c => c.name.toLowerCase().includes(query));
+            populateSidebar(filtered);
+            
+            if(filtered.length > 0 && !listContainer.querySelector('.active')) {
+                selectCountry(filtered[0].id);
+            }
+        }
+
+        // Initialize state setup
+        populateSidebar(countriesData);
+        selectCountry(countriesData[0].id);
+    </script>
+</body>
+</html>
